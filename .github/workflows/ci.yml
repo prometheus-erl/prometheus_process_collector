@@ -80,3 +80,32 @@ jobs:
           key: ${{ runner.os }}-otp-${{ matrix.otp }}-rebar3-${{ matrix.rebar3 }}-${{ hashFiles('rebar.config', 'rebar.lock') }}
       - run: rebar3 compile
       - run: rebar3 eunit
+
+  # Only FreeBSD: OpenBSD and NetBSD have no process info backend in c_src.
+  # Runs emulated, so advisory until it has a green history.
+  freebsd-test:
+    name: FreeBSD ${{matrix.version}} OTP ${{matrix.otp}}
+    runs-on: 'ubuntu-24.04'
+    continue-on-error: true
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        version: ['14.3']
+        otp: ['29']
+    steps:
+      - uses: actions/checkout@v7
+      # No major tag is published for this action, so it is pinned to a release.
+      - uses: cross-platform-actions/action@v1.8.0
+        env:
+          OTP_MAJOR: ${{matrix.otp}}
+          # Downloaded by exact release, so this one takes a full version.
+          REBAR3_VSN: '3.28.1'
+        with:
+          operating_system: freebsd
+          version: ${{matrix.version}}
+          architecture: x86-64
+          cpu_count: 4
+          memory: 6G
+          shell: sh
+          environment_variables: 'OTP_MAJOR REBAR3_VSN'
+          run: ./scripts/ci/freebsd.sh
