@@ -1,11 +1,11 @@
 {"1.2.0",
-[{<<"prometheus">>,{pkg,<<"prometheus">>,<<"4.12.0">>},0},
- {<<"quantile_estimator">>,{pkg,<<"quantile_estimator">>,<<"1.0.1">>},1}]}.
+[{<<"ddskerl">>,{pkg,<<"ddskerl">>,<<"0.4.3">>},1},
+ {<<"prometheus">>,{pkg,<<"prometheus">>,<<"6.1.3">>},0}]}.
 [
 {pkg_hash,[
- {<<"prometheus">>, <<"5CCA20A8935A8DFE21AE43AD133CE356DC45812D6464A46E991C5922E4119197">>},
- {<<"quantile_estimator">>, <<"6CED14FBACCF5BC4C9F79EB28468A1D2BABD4B53EC978AD458CBD17B556C6C22">>}]},
+ {<<"ddskerl">>, <<"BB97B90EEF1B5906520CEBDD38DA29B18A770B5567F6297927F53566EAE9BEBB">>},
+ {<<"prometheus">>, <<"67C85683A265F36D35559BDDDD49A34D857D4827888BA987C8C8B7954A3DF80E">>}]},
 {pkg_hash_ext,[
- {<<"prometheus">>, <<"352E6C32CEB0C2A2407CC5756ABF2AEAEC36D1E976AC7608423C8B61FAB5707D">>},
- {<<"quantile_estimator">>, <<"401C4ADACE179F1A709CD269207324535B00888C87F980B0F794F79DEB3767D8">>}]}
+ {<<"ddskerl">>, <<"4E0F6047C6A002CE38F6EA155276DD918CD635FD0A5EDB9E0B46AEB6F7AFF2C2">>},
+ {<<"prometheus">>, <<"BD9522B4DD21CF6670F18A647D1EF91AB2F633F02F9275B583FAD1EB11F880BF">>}]}
 ].
