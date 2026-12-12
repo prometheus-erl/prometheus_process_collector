@@ -49,13 +49,25 @@ namespace Prometheus
     
     int ProcessInfo::get_fds_total()
     {
-        int total_size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, 0, 0);
-        if (total_size < 0)
+        int buffer_size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, NULL, 0);
+        if (buffer_size < 0)
         {
             throw ProcessInfoException();
         }
 
-        return total_size / PROC_PIDLISTFD_SIZE;
+        if (buffer_size == 0)
+        {
+            return 0;
+        }
+
+        std::unique_ptr<char[]> fd_info {new char[buffer_size]};
+        int used_size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, fd_info.get(), buffer_size);
+        if (used_size < 0 || used_size % PROC_PIDLISTFD_SIZE != 0)
+        {
+            throw ProcessInfoException();
+        }
+
+        return used_size / PROC_PIDLISTFD_SIZE;
     }
 
     void ProcessInfo::set_proc_stat()

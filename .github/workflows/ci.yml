@@ -49,3 +49,15 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
           verbose: true
+
+  macos-test:
+    name: macOS OTP 27
+    runs-on: 'macos-latest'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '27'
+          rebar3-version: '3.24.0'
+      - run: rebar3 compile
+      - run: rebar3 eunit
