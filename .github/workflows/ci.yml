@@ -95,17 +95,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # No major tag is published for this action, so it is pinned to a release.
-      - uses: cross-platform-actions/action@v1.8.0
-        env:
-          OTP_MAJOR: ${{matrix.otp}}
-          # Downloaded by exact release, so this one takes a full version.
-          REBAR3_VSN: '3.28.1'
+      - name: Start VM
+        uses: cross-platform-actions/action@v1.8.0
         with:
           operating_system: freebsd
           version: ${{matrix.version}}
           architecture: x86-64
           cpu_count: 4
           memory: 6G
-          shell: sh
-          environment_variables: 'OTP_MAJOR REBAR3_VSN'
-          run: ./scripts/ci/freebsd.sh
+      # Nothing needs to come back from the VM, so only sync towards it.
+      - name: Build and test
+        shell: cpa.sh {0} --sync-files runner-to-vm --environment-variables OTP_MAJOR REBAR3_VSN
+        env:
+          OTP_MAJOR: ${{matrix.otp}}
+          # Downloaded by exact release, so this one takes a full version.
+          REBAR3_VSN: '3.28.1'
+        run: ./scripts/ci/freebsd.sh
