@@ -30,8 +30,6 @@ namespace Prometheus
     static ERL_NIF_TERM ATOM_PROCESS_VOLUNTARY_CONTEXT_SWITCHES_TOTAL;
     static ERL_NIF_TERM ATOM_PROCESS_INVOLUNTARY_CONTEXT_SWITCHES_TOTAL;
 
-    static ERL_NIF_TERM process_info_plist[PROCESS_INFO_COUNT];
-
 /* ERL_NIF_TERM */
 /* mk_error(ErlNifEnv* env, const char* mesg) */
 /* { */
@@ -41,6 +39,8 @@ namespace Prometheus
     static ERL_NIF_TERM get_process_info(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[])
     {
         ProcessInfo process_info;
+        // Per call: the terms belong to this env, so the array must not be shared.
+        ERL_NIF_TERM process_info_plist[PROCESS_INFO_COUNT];
 
         process_info_plist[0] = enif_make_tuple2(env, ATOM_PROCESS_OPEN_FDS, enif_make_int(env, process_info.fds_total));
         process_info_plist[1] = enif_make_tuple2(env, ATOM_PROCESS_MAX_FDS, enif_make_int(env, process_info.fds_limit));
@@ -61,7 +61,7 @@ namespace Prometheus
         process_info_plist[16] = enif_make_tuple2(env, ATOM_PROCESS_VOLUNTARY_CONTEXT_SWITCHES_TOTAL, enif_make_long(env, process_info.voluntary_context_switches_total));
         process_info_plist[17] = enif_make_tuple2(env, ATOM_PROCESS_INVOLUNTARY_CONTEXT_SWITCHES_TOTAL, enif_make_long(env, process_info.involuntary_context_switches_total));
 
-        return enif_make_list_from_array(env, process_info_plist, 18);
+        return enif_make_list_from_array(env, process_info_plist, PROCESS_INFO_COUNT);
     }
 }
 

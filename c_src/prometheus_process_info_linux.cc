@@ -49,7 +49,7 @@ namespace Prometheus
 
     static std::vector<std::string> read_proc_stat(pid_t pid)
     {
-        static char stat_path[32];
+        char stat_path[32];
         std::sprintf(stat_path, "/proc/%d/stat", pid);
         std::ifstream file(stat_path);
         std::string line;
@@ -66,7 +66,7 @@ namespace Prometheus
 
     int ProcessInfo::get_fds_total()
     {
-        static char fd_path[32];
+        char fd_path[32];
 
         std::sprintf(fd_path, "/proc/%d/fd", pid);
 
