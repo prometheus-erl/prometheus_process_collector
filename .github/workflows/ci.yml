@@ -18,7 +18,7 @@ jobs:
         otp: ['27', '26', '25']
         rebar3: ['3.24.0']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
         with:
           otp-version: ${{matrix.otp}}
@@ -43,7 +43,7 @@ jobs:
       - run: make -C c_src memory-test
         if: ${{ matrix.otp == '27' }}
       - name: Upload code coverage
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: _build/test/covertool/*.covertool.xml
           token: ${{ secrets.CODECOV_TOKEN }}
