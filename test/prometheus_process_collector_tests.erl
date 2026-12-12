@@ -16,6 +16,9 @@ darwin_process_open_fds_test_() ->
             []
     end.
 
+nif_reload_test_() ->
+    {timeout, 30, fun test_nif_reload/0}.
+
 test_process_collector(_) ->
     prometheus_registry:register_collector(prometheus_process_collector),
     Metrics = prometheus_text_format:format(),
@@ -77,3 +80,26 @@ process_open_fds() ->
 dev_fd_count() ->
     {ok, Fds} = file:list_dir("/dev/fd"),
     length(Fds) - 1.
+
+%% Runs in a peer so the reload does not replace the cover-compiled module.
+test_nif_reload() ->
+    Mod = prometheus_process_collector,
+    {ok, Peer, _Node} = peer:start_link(#{
+        connection => standard_io, args => ["-pa" | code:get_path()]
+    }),
+    try
+        ?assertMatch([{process_open_fds, _} | _], peer:call(Peer, Mod, get_process_info, [])),
+        %% Loading new code while the NIF is loaded goes through its upgrade callback.
+        [
+            begin
+                _ = peer:call(Peer, code, purge, [Mod]),
+                ?assertEqual({module, Mod}, peer:call(Peer, code, load_file, [Mod])),
+                ?assertMatch(
+                    [{process_open_fds, _} | _], peer:call(Peer, Mod, get_process_info, [])
+                )
+            end
+         || _ <- [1, 2]
+        ]
+    after
+        peer:stop(Peer)
+    end.

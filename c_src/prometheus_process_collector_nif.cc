@@ -65,9 +65,8 @@ namespace Prometheus
     }
 }
 
-static int on_load(ErlNifEnv *env, void **priv_data, ERL_NIF_TERM load_info)
+static void init_atoms(ErlNifEnv *env)
 {
-
 #define ATOM(Id, Value)                         \
     {                                           \
         Id = enif_make_atom(env, Value);        \
@@ -96,7 +95,19 @@ static int on_load(ErlNifEnv *env, void **priv_data, ERL_NIF_TERM load_info)
     ATOM(ATOM_PROCESS_VOLUNTARY_CONTEXT_SWITCHES_TOTAL, "process_voluntary_context_switches_total");
     ATOM(ATOM_PROCESS_INVOLUNTARY_CONTEXT_SWITCHES_TOTAL, "process_involuntary_context_switches_total");
 #undef ATOM
+}
 
+static int on_load(ErlNifEnv *env, void **priv_data, ERL_NIF_TERM load_info)
+{
+    init_atoms(env);
+    return 0;
+}
+
+// Called when the module is reloaded (code:load_file/1, hot upgrades). There is
+// no private data to carry over, so the new instance just sets up its atoms.
+static int on_upgrade(ErlNifEnv *env, void **priv_data, void **old_priv_data, ERL_NIF_TERM load_info)
+{
+    init_atoms(env);
     return 0;
 }
 
@@ -105,5 +116,5 @@ static ErlNifFunc nif_funcs[] =
     {"get_process_info", 0, Prometheus::get_process_info}};
 
 extern "C" {
-    ERL_NIF_INIT(prometheus_process_collector, nif_funcs, &on_load, NULL, NULL, NULL);
+    ERL_NIF_INIT(prometheus_process_collector, nif_funcs, &on_load, NULL, &on_upgrade, NULL);
 }
