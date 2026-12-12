@@ -9,6 +9,8 @@
     {env, []},
     {modules, []},
     {licenses, ["MIT"]},
+    %% pc leaves dependency files next to the sources.
+    {exclude_patterns, ["\\.d$"]},
     {links, [
         {"Github", "https://github.com/prometheus-erl/prometheus_process_collector"},
         {"Hex.pm", "https://hex.pm/packages/prometheus_process_collector"},
