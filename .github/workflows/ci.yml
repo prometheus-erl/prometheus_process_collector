@@ -59,13 +59,24 @@ jobs:
           verbose: true
 
   macos-test:
-    name: macOS OTP 27
+    name: macOS OTP ${{matrix.otp}}
     runs-on: 'macos-latest'
+    strategy:
+      matrix:
+        otp: ['29']
+        rebar3: ['3.28']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
         with:
-          otp-version: '27'
-          rebar3-version: '3.24.0'
+          otp-version: ${{matrix.otp}}
+          rebar3-version: ${{matrix.rebar3}}
+      # Same key scheme as the Linux job; see the note there.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/rebar3
+            _build
+          key: ${{ runner.os }}-otp-${{ matrix.otp }}-rebar3-${{ matrix.rebar3 }}-${{ hashFiles('rebar.config', 'rebar.lock') }}
       - run: rebar3 compile
       - run: rebar3 eunit
